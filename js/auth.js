@@ -15,7 +15,7 @@ export async function signInWithPassword(email, password) {
 
 export async function resetPassword(email) {
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: 'https://inteiro.netlify.app',
+    redirectTo: `${location.origin}/index.html`,
   });
   if (error) throw error;
 }
