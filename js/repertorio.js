@@ -235,7 +235,7 @@ async function renderLeituras() {
   }
 
   lista.innerHTML = livros
-    .filter(l => l.id !== destaque?.id)
+    .filter(l => String(l.id) !== String(destaque?.id))
     .map(l => `
       <div class="rep-item" id="lei-${l.id}" data-repid="${l.id}" data-prefix="lei">
         <div class="rep-item-header">
@@ -272,7 +272,8 @@ async function toggleItem(item) {
   if (!item || !item.dataset) return;
   const wasOpen = item.classList.contains('open');
 
-  document.querySelectorAll('.rep-item.open').forEach(el => el.classList.remove('open'));
+  const container = item.closest('.rep-content') ?? document;
+  container.querySelectorAll('.rep-item.open').forEach(el => el.classList.remove('open'));
 
   if (!wasOpen) {
     item.classList.add('open');
@@ -290,9 +291,11 @@ async function toggleItem(item) {
 window.rep_toggle = toggleItem;
 
 async function registrarAcesso(conteudoId) {
-  // manter string para compatibilidade UUID/integer
+  const normalizedId = /^[0-9]+$/.test(String(conteudoId))
+    ? Number(conteudoId)
+    : String(conteudoId);
   await supabase.from('repertorio_acessos').upsert(
-    { user_id: userId, conteudo_id: conteudoId },
+    { user_id: userId, conteudo_id: normalizedId },
     { onConflict: 'user_id,conteudo_id' }
   );
 }
