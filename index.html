@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inteiro</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    [data-screen] { display: none; }
+    [data-screen].active { display: flex; }
+
+    .divider-ou {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--color-text-dim);
+    }
+    .divider-ou::before,
+    .divider-ou::after {
+      content: '';
+      flex: 1;
+      height: 0.5px;
+      background: var(--color-border);
+    }
+
+    .btn--dev {
+      display: none;
+      background: transparent;
+      border: 1px dashed #383838;
+      color: #4a4a4a;
+      font-size: 12px;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      width: 100%;
+      transition: border-color 150ms, color 150ms;
+    }
+    .btn--dev:hover { border-color: #555; color: #666; }
+
+    /* Autofill iOS/Chrome — remove fundo amarelo */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 30px #161616 inset !important;
+      -webkit-text-fill-color: #F0EBE0 !important;
+      caret-color: #F0EBE0;
+      transition: background-color 9999s ease-in-out 0s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── TELA 1: LOGIN ──────────────────────────────────────── -->
+  <section data-screen="login" class="screen active">
+    <div class="container stack stack--8">
+
+      <div class="text-center stack stack--4">
+        <div class="brand">Inteiro</div>
+        <p>Seu espaço de acompanhamento terapêutico.</p>
+      </div>
+
+      <div class="card stack stack--4">
+
+        <!-- E-mail (compartilhado) -->
+        <div class="stack stack--2">
+          <label for="email" class="text-sm text-muted">E-mail</label>
+          <input
+            id="email"
+            type="email"
+            class="input"
+            placeholder="seu@email.com"
+            autocomplete="email"
+            inputmode="email"
+          />
+        </div>
+
+        <!-- Senha -->
+        <div class="stack stack--2">
+          <label for="password" class="text-sm text-muted">Senha</label>
+          <input
+            id="password"
+            type="password"
+            class="input"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
+        </div>
+
+        <div id="login-alert" class="alert"></div>
+
+        <button id="btn-senha" class="btn btn--outline">
+          <span id="senha-spinner" class="spinner"></span>
+          Entrar com senha
+        </button>
+
+        <button id="btn-forgot" class="btn btn--ghost" style="font-size:13px;padding:6px 0">
+          Esqueci minha senha
+        </button>
+
+        <div class="divider-ou">ou</div>
+
+        <button id="btn-login" class="btn btn--primary">
+          <span id="login-spinner" class="spinner"></span>
+          Entrar com magic link
+        </button>
+
+        <p class="text-center text-sm text-muted">
+          Magic link: receba um link seguro por e-mail, sem senha.
+        </p>
+
+        <!-- Visível apenas em localhost -->
+        <button id="btn-dev" class="btn--dev">⚙ Entrar como teste (dev)</button>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── TELA 2: ONBOARDING — WELCOME ──────────────────────── -->
+  <section data-screen="welcome" class="screen">
+    <div class="container stack stack--8">
+
+      <div class="dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+
+      <div class="text-center stack stack--6">
+        <div class="icon-circle">🌿</div>
+        <div class="stack stack--3">
+          <h2>Bem-vindo ao Inteiro</h2>
+          <p>Um espaço para o seu processo terapêutico entre sessões.</p>
+        </div>
+      </div>
+
+      <div class="stack stack--3">
+        <button id="btn-welcome" class="btn btn--primary">Continuar</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── TELA 3: ONBOARDING — CONFIRMAR E-MAIL ─────────────── -->
+  <section data-screen="confirm-email" class="screen">
+    <div class="container stack stack--8">
+
+      <div class="dots">
+        <div class="dot"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+      </div>
+
+      <div class="text-center stack stack--6">
+        <div class="icon-circle">✉️</div>
+        <div class="stack stack--3">
+          <h2>Verifique seu e-mail</h2>
+          <p id="confirm-msg">Enviamos um link de acesso para o seu e-mail.<br>Clique nele para entrar.</p>
+        </div>
+      </div>
+
+      <div class="stack stack--3">
+        <button id="btn-resend" class="btn btn--outline">
+          <span id="resend-spinner" class="spinner"></span>
+          Reenviar link
+        </button>
+        <button id="btn-outro-email" class="btn btn--ghost">Usar outro e-mail</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── TELA 4: ONBOARDING — PRONTO ───────────────────────── -->
+  <section data-screen="done" class="screen">
+    <div class="container stack stack--8">
+
+      <div class="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot active"></div>
+      </div>
+
+      <div class="text-center stack stack--6">
+        <div class="icon-circle">✨</div>
+        <div class="stack stack--3">
+          <h2>Tudo certo!</h2>
+          <p>Sua conta está ativa. Explore seu espaço terapêutico.</p>
+        </div>
+      </div>
+
+      <div class="stack stack--3">
+        <a href="app.html" class="btn btn--primary">Começar</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── SCRIPTS ────────────────────────────────────────────── -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <script>
+    var _sb = window.supabase.createClient(
+      'https://luuiqomoibhrfpwmsyll.supabase.co',
+      'sb_publishable_g-DCa3FZ7gjyjNAe29Jcmw_8sznKd88',
+      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+    );
+
+    // ── Helpers ───────────────────────────────────────────────
+    function goTo(screenName) {
+      document.querySelectorAll('[data-screen]').forEach(function(s) { s.classList.remove('active'); });
+      var el = document.querySelector('[data-screen="' + screenName + '"]');
+      if (el) el.classList.add('active');
+    }
+
+    function showAlert(msg, type) {
+      var el = document.getElementById('login-alert');
+      el.textContent = msg;
+      el.className = 'alert alert--' + (type || 'error') + ' visible';
+    }
+
+    function hideAlert() {
+      var el = document.getElementById('login-alert');
+      if (el) el.classList.remove('visible');
+    }
+
+    function onTap(el, fn) {
+      if (!el) return;
+      el.addEventListener('click', fn);
+      el.addEventListener('touchend', function(e) { e.preventDefault(); fn(e); });
+    }
+
+    function setBusy(btnId, spinnerId, busy) {
+      var btn = document.getElementById(btnId);
+      var sp  = document.getElementById(spinnerId);
+      if (btn) btn.disabled = busy;
+      if (sp)  sp.classList[busy ? 'add' : 'remove']('visible');
+    }
+
+    // ── Entrar com senha ──────────────────────────────────────
+    function handleSenha() {
+      setBusy('btn-senha', 'senha-spinner', true);
+      hideAlert();
+
+      var email    = document.getElementById('email').value.trim();
+      var password = document.getElementById('password').value;
+      if (!email)    { showAlert('Informe seu e-mail.');  setBusy('btn-senha', 'senha-spinner', false); return; }
+      if (!password) { showAlert('Informe sua senha.');   setBusy('btn-senha', 'senha-spinner', false); return; }
+
+      _sb.auth.signInWithPassword({ email: email, password: password })
+        .then(function(res) {
+          if (res.error) throw res.error;
+          window.location.href = 'app.html';
+        })
+        .catch(function(err) {
+          showAlert(err.message === 'Invalid login credentials'
+            ? 'E-mail ou senha incorretos.'
+            : err.message || 'Erro ao entrar. Tente novamente.');
+        })
+        .finally(function() {
+          setBusy('btn-senha', 'senha-spinner', false);
+        });
+    }
+
+    // ── Magic link ────────────────────────────────────────────
+    function handleMagicLink() {
+      var email = document.getElementById('email').value.trim();
+      if (!email) { showAlert('Informe seu e-mail.'); return; }
+
+      setBusy('btn-login', 'login-spinner', true);
+      hideAlert();
+
+      _sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.origin + '/app.html' } })
+        .then(function(res) {
+          if (res.error) throw res.error;
+          document.getElementById('confirm-msg').innerHTML =
+            'Enviamos um link de acesso para <strong>' + email + '</strong>.<br>Clique nele para entrar.';
+          goTo('confirm-email');
+        })
+        .catch(function(err) {
+          showAlert(err.message || 'Erro ao enviar link. Tente novamente.');
+        })
+        .finally(function() {
+          setBusy('btn-login', 'login-spinner', false);
+        });
+    }
+
+    // ── Esqueci a senha ───────────────────────────────────────
+    function handleForgot() {
+      var email = document.getElementById('email').value.trim();
+      if (!email) { showAlert('Informe seu e-mail para redefinir a senha.'); return; }
+
+      var btn = document.getElementById('btn-forgot');
+      btn.textContent = 'Enviando…';
+      btn.disabled = true;
+
+      _sb.auth.resetPasswordForEmail(email, { redirectTo: 'https://inteiro.netlify.app' })
+        .then(function(res) {
+          if (res.error) throw res.error;
+          showAlert('Link de redefinição enviado para ' + email + '.', 'success');
+        })
+        .catch(function(err) {
+          showAlert(err.message || 'Erro ao enviar. Tente novamente.');
+        })
+        .finally(function() {
+          btn.textContent = 'Esqueci minha senha';
+          btn.disabled = false;
+        });
+    }
+
+    // ── Reenviar magic link ───────────────────────────────────
+    function handleResend() {
+      var email = document.getElementById('email').value.trim();
+      if (!email) { goTo('login'); return; }
+
+      setBusy('btn-resend', 'resend-spinner', true);
+
+      _sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.origin + '/app.html' } })
+        .then(function(res) {
+          if (res.error) throw res.error;
+          var btn = document.getElementById('btn-resend');
+          btn.textContent = 'Reenviado!';
+          setTimeout(function() {
+            btn.innerHTML = '<span id="resend-spinner" class="spinner"></span> Reenviar link';
+            btn.disabled = false;
+          }, 3000);
+        })
+        .catch(function() {
+          setBusy('btn-resend', 'resend-spinner', false);
+        });
+    }
+
+    // ── Wiring ────────────────────────────────────────────────
+    onTap(document.getElementById('btn-senha'),       handleSenha);
+    onTap(document.getElementById('btn-login'),       handleMagicLink);
+    onTap(document.getElementById('btn-forgot'),      handleForgot);
+    onTap(document.getElementById('btn-welcome'),     function() { goTo('confirm-email'); });
+    onTap(document.getElementById('btn-resend'),      handleResend);
+    onTap(document.getElementById('btn-outro-email'), function() { goTo('login'); });
+
+    document.getElementById('password').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleSenha();
+    });
+
+    document.addEventListener('touchstart', function(e) {
+      if (!e.target.closest('input')) { if (document.activeElement) document.activeElement.blur(); }
+    }, { passive: true });
+
+    // Botão dev — só em localhost
+    if (['localhost', '127.0.0.1', ''].indexOf(location.hostname) !== -1) {
+      var devBtn = document.getElementById('btn-dev');
+      devBtn.style.display = 'flex';
+      onTap(devBtn, function() {
+        document.getElementById('email').value    = 'test@inteiro.dev';
+        document.getElementById('password').value = 'test123';
+        handleSenha();
+      });
+    }
+
+    // Auto-redirect se já logado
+    _sb.auth.onAuthStateChange(function(event, session) {
+      if (event === 'SIGNED_IN' && session) {
+        var isIndex = location.pathname.endsWith('index.html') || location.pathname === '/';
+        if (isIndex) window.location.href = 'app.html';
+      }
+    });
+
+    _sb.auth.getSession().then(function(res) {
+      if (res.data && res.data.session) window.location.href = 'app.html';
+    });
+  </script>
+
+</body>
+</html>
